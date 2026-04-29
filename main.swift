@@ -8,15 +8,50 @@ struct Book: CustomStringConvertible {
     let pageCount: Int
 
     var description: String {
-        return "\(title) by \(author) | Genre: \(genre) | Year: \(yearPublished) | Pages: \(pageCount)"
+        return "\"\(title)\" by \(author) | Genre: \(genre) | Year: \(yearPublished) | Pages: \(pageCount)"
     }
 }
 
-// Sort criteria:
-// 1. genre (alphabetical)
-// 2. title first letter / alphabetical title
-// 3. year published (older first)
-// 4. number of pages (fewer first)
+func readNonEmptyString(prompt: String) -> String {
+    while true {
+        print(prompt, terminator: " ")
+        if let input = readLine()?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !input.isEmpty {
+            return input
+        }
+        print("Invalid input. Please enter a non-empty value.")
+    }
+}
+
+func readInt(prompt: String, min: Int? = nil, max: Int? = nil) -> Int {
+    while true {
+        print(prompt, terminator: " ")
+        if let text = readLine()?.trimmingCharacters(in: .whitespacesAndNewlines),
+           let value = Int(text) {
+            if let min = min, value < min {
+                print("Please enter a number greater than or equal to \(min).")
+                continue
+            }
+            if let max = max, value > max {
+                print("Please enter a number less than or equal to \(max).")
+                continue
+            }
+            return value
+        }
+        print("Invalid number. Please enter a valid integer.")
+    }
+}
+
+func readBook(index: Int) -> Book {
+    print("\nEnter details for book #\(index):")
+    let title = readNonEmptyString(prompt: "Title:")
+    let author = readNonEmptyString(prompt: "Author:")
+    let genre = readNonEmptyString(prompt: "Genre:")
+    let yearPublished = readInt(prompt: "Year published:", min: 1000, max: Calendar.current.component(.year, from: Date()))
+    let pageCount = readInt(prompt: "Number of pages:", min: 1)
+    return Book(title: title, author: author, genre: genre, yearPublished: yearPublished, pageCount: pageCount)
+}
+
 func sortBooks(_ books: [Book]) -> [Book] {
     return books.sorted { left, right in
         let genreComparison = left.genre.localizedCaseInsensitiveCompare(right.genre)
@@ -37,21 +72,17 @@ func sortBooks(_ books: [Book]) -> [Book] {
     }
 }
 
-// Example library
-let libraryBooks: [Book] = [
-    Book(title: "Mathematics Basics", author: "L. Green", genre: "Education", yearPublished: 2010, pageCount: 180),
-    Book(title: "Zoo Animals", author: "A. Brooks", genre: "Science", yearPublished: 2018, pageCount: 120),
-    Book(title: "A Tale of Two Cities", author: "Charles Dickens", genre: "Fiction", yearPublished: 1859, pageCount: 489),
-    Book(title: "Biology Today", author: "S. Patel", genre: "Science", yearPublished: 2015, pageCount: 210),
-    Book(title: "Algebra for Kids", author: "R. Jones", genre: "Education", yearPublished: 2012, pageCount: 152),
-    Book(title: "World Geography", author: "M. Reed", genre: "Education", yearPublished: 2015, pageCount: 250),
-    Book(title: "Cooking with Science", author: "T. Wang", genre: "Science", yearPublished: 2012, pageCount: 200),
-    Book(title: "Animal Stories", author: "F. Smith", genre: "Fiction", yearPublished: 2020, pageCount: 195)
-]
+print("School Library Book Sorter")
+let count = readInt(prompt: "How many books do you want to sort?", min: 1)
 
-let sortedBooks = sortBooks(libraryBooks)
+var books = [Book]()
+for i in 1...count {
+    books.append(readBook(index: i))
+}
 
-print("Sorted School Library Books:")
+let sortedBooks = sortBooks(books)
+
+print("\nSorted books:")
 for book in sortedBooks {
     print(book)
 }
